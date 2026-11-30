@@ -1,4 +1,4 @@
-# app = "NOMBRE-DE-TU-APP-EN-FLY"  # descomenta y pon el nombre que te asignó Fly
+app = "sales-agent-wpp-zaga"
 primary_region = "iad"
 
 [build]
