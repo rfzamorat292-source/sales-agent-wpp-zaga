@@ -51,16 +51,25 @@ export function aplicar(items, tc) {
 
 const idDrive = (u) => /[-\w]{25,}/.exec(String(u).replace(/^.*\/d\//, ''))?.[0];
 
-export async function sincronizar(cfg) {
-  const c = cfg.catalogo; if (!c?.archivos?.length) throw new Error('catalogo.archivos vacío');
+async function descargar(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(60000) });
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (!r.ok || buf.subarray(0, 4).toString('hex') !== 'd0cf11e0') throw new Error(`No pude descargar un .xls válido (${r.status}).`);
+  return buf;
+}
+
+export async function sincronizar(cfg, env = process.env) {
+  const c = cfg.catalogo; let urls = [];
+  if (c?.carpeta) {
+    const key = env.GOOGLE_API_KEY; if (!key) throw new Error('Falta GOOGLE_API_KEY en el entorno.');
+    const fid = idDrive(c.carpeta); if (!fid) throw new Error('Enlace de carpeta inválido.');
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${fid}' in parents and trashed=false`)}&fields=files(id,name)&pageSize=100&key=${key}`, { signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`No pude leer la carpeta de Drive (${r.status}). ¿Está compartida con "cualquiera con el enlace" y la clave es válida?`);
+    urls = (await r.json()).files.filter((f) => /\.xls$/i.test(f.name)).map((f) => `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${key}`);
+  } else urls = (c?.archivos || []).map((u) => `https://drive.google.com/uc?export=download&id=${idDrive(u)}`);
+  if (!urls.length) throw new Error('No hay archivos .xls en catalogo.carpeta / catalogo.archivos');
   let items = [];
-  for (const u of c.archivos) {
-    const id = idDrive(u); if (!id) throw new Error(`Enlace inválido: ${u}`);
-    const r = await fetch(`https://drive.google.com/uc?export=download&id=${id}`, { signal: AbortSignal.timeout(60000) });
-    const buf = Buffer.from(await r.arrayBuffer());
-    if (!r.ok || buf.subarray(0, 4).toString('hex') !== 'd0cf11e0') throw new Error(`No pude descargar un .xls válido (${id}). ¿Está compartido con "cualquiera con el enlace"?`);
-    items = items.concat(leerListado(buf));
-  }
+  for (const u of urls) items = items.concat(leerListado(await descargar(u)));
   if (items.length < (c.minimo_productos ?? 100)) throw new Error(`Solo ${items.length} productos; abortado para no dañar el catálogo.`);
   return aplicar(items, c.tipo_cambio_referencial ?? 3.7);
 }
@@ -68,7 +77,7 @@ export async function sincronizar(cfg) {
 export function programar(config, log = console) {
   let ultimo = '';
   const tick = async () => {
-    const cfg = config(), c = cfg.catalogo; if (!c?.archivos?.length) return;
+    const cfg = config(), c = cfg.catalogo; if (!c?.carpeta && !c?.archivos?.length) return;
     const f = new Intl.DateTimeFormat('en-CA', { timeZone: cfg.negocio.zona_horaria, dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' }).format(new Date());
     const [dia, hora] = f.split(', '); if (hora.slice(0, 2) < (c.hora ?? 7) || ultimo === dia) return;
     ultimo = dia;
