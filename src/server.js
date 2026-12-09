@@ -9,6 +9,7 @@ import { config, leerTexto, guardar } from './config.js';
 import { responder } from './agent.js';
 
 const env = process.env;
+import { programar } from './catalogo.js';
 config(); // falla al iniciar si la configuración es inválida
 if (!env.WHATSAPP_APP_SECRET) console.warn('AVISO: sin WHATSAPP_APP_SECRET no se verifica la firma del webhook.');
 if (!env.ADMIN_TOKEN) console.warn('AVISO: sin ADMIN_TOKEN el panel /admin queda deshabilitado.');
@@ -141,3 +142,4 @@ createServer(async (req, res) => {
     if (!res.headersSent) enviar(res, 400, 'Solicitud inválida');
   }
 }).listen(env.PORT || 3000, () => console.log(`Agente escuchando en :${env.PORT || 3000}`));
+programar(config);

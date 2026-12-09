@@ -32,6 +32,14 @@ flujo:
     5. Muestra el resumen (productos, total, entrega, pago) y pide confirmación.
     6. Con el "sí" del cliente, registra el pedido y envía las instrucciones de pago.
 
+# Actualización automática del catálogo desde Google Drive (archivos .xls del sistema, compartidos con "cualquiera con el enlace").
+# Pega aquí el enlace de cada archivo; al reemplazar el archivo en Drive (misma ubicación) el enlace no cambia.
+catalogo:
+  archivos: []
+  hora: 7                       # se actualiza 1 vez al día a partir de esta hora local
+  tipo_cambio_referencial: 3.70 # dólares -> soles del mostrador
+  minimo_productos: 100         # si el listado trae menos, no se aplica (protección)
+
 pedido:
   # Datos que el agente debe reunir antes de registrar el pedido.
   # requerido: true | false, o requerido_si: {otro_campo: valor}
