@@ -3,7 +3,7 @@
 
 negocio:
   nombre: "Repuestos ZAGA"
-  moneda: "$"
+  moneda: "S/"
   horario: "Lunes a sábado, 9:00 a 18:00"
   zona_horaria: "America/Mexico_City"
 
