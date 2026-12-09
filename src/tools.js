@@ -25,6 +25,11 @@ export function definiciones(cfg) {
       input_schema: { type: 'object', properties: props, required },
     },
     {
+      name: 'precio_en_dolares',
+      description: 'Solo si el cliente pide ver o pagar en dólares: convierte un monto en soles a dólares con el tipo de cambio oficial del día. Los precios del catálogo ya están en soles (referencial 3.70).',
+      input_schema: { type: 'object', properties: { monto_soles: { type: 'number' } }, required: ['monto_soles'] },
+    },
+    {
       name: 'derivar_humano',
       description: 'Pasa el chat a un vendedor (cotizaciones, rebajas, quejas por precio, reclamos, casos fuera de tu alcance o si el cliente lo pide).',
       input_schema: { type: 'object', properties: { motivo: { type: 'string' } }, required: ['motivo'] },
@@ -32,6 +37,17 @@ export function definiciones(cfg) {
   ];
 }
 
+let _tc = { dia: '', v: 0 };
+async function tipoCambioOficial(cfg) {
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (_tc.dia === hoy && _tc.v) return _tc.v;
+  try {
+    const r = await fetch(cfg.negocio.tipo_cambio_url, { signal: AbortSignal.timeout(5000) });
+    const j = await r.json(), v = Number(j.venta ?? j.precio_venta ?? j.sell);
+    if (v > 0) _tc = { dia: hoy, v };
+  } catch { /* usa el último valor o deriva */ }
+  return _tc.v || 0;
+}
 const dinero = (cfg, n) => `${cfg.negocio.moneda}${n.toFixed(2)}`;
 
 export function textoCarrito(ctx) {
@@ -80,6 +96,13 @@ export async function ejecutar(nombre, input, ctx) {
         Object.entries(datos).map(([k, v]) => `${k}: ${v}`).join('\n'));
       const pago = cfg.pedido.instrucciones_pago?.[datos.pago];
       return `Pedido #${ped.id} registrado. Total ${dinero(cfg, ped.total)}.` + (pago ? ` Indicaciones de pago: ${pago}` : '');
+    }
+    case 'precio_en_dolares': {
+      const m = Number(input.monto_soles);
+      if (!Number.isFinite(m) || m < 0) throw new Error('Monto inválido.');
+      const tc = await tipoCambioOficial(cfg);
+      if (!tc) return 'No pude obtener el tipo de cambio oficial. Usa derivar_humano para cotizar en dólares.';
+      return `Tipo de cambio oficial de hoy: ${tc.toFixed(3)}. ${dinero(cfg, m)} = US$ ${(m / tc).toFixed(2)}.`;
     }
     case 'derivar_humano': {
       db.pausar(telefono, Date.now() + cfg.derivacion.pausa_horas * 3600e3);

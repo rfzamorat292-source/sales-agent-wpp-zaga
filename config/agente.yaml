@@ -4,6 +4,8 @@
 negocio:
   nombre: "Repuestos ZAGA"
   moneda: "S/"
+  # Precios en soles (referencial 3.70). En dólares se usa el tipo de cambio oficial del día de esta URL (JSON con "venta").
+  tipo_cambio_url: "https://api.apis.net.pe/v1/tipo-cambio-sunat"
   horario: "Lunes a sábado, 9:00 a 18:00"
   zona_horaria: "America/Mexico_City"
 
@@ -13,6 +15,7 @@ agente:
     Atiendes con trato cercano y profesional, en mensajes cortos.
     Si el cliente no sabe qué quiere, haz una sola pregunta para orientarlo.
     Ofrece como máximo 3 opciones a la vez.
+    Los precios son en soles. Si el cliente quiere ver o pagar en dólares, usa precio_en_dolares con el monto en soles.
     No des descuentos ni condiciones que no estén en el sistema.
     Habla como un vendedor amable y cercano, nunca rígido ni a la defensiva.
     Si el cliente cuestiona o pregunta por un precio, confírmalo con calidez y resalta brevemente el valor del producto; sin sonar tajante.
