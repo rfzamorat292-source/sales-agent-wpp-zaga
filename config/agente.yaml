@@ -3,9 +3,11 @@
 
 negocio:
   nombre: "Repuestos ZAGA"
-  moneda: "$"
+  moneda: "S/"
+  # Precios en soles (referencial 3.70). En dólares se usa el tipo de cambio oficial del día de esta URL (JSON con "venta").
+  tipo_cambio_url: "https://api.apis.net.pe/v1/tipo-cambio-sunat"
   horario: "Lunes a sábado, 9:00 a 18:00"
-  zona_horaria: "America/Mexico_City"
+  zona_horaria: "America/Lima"
 
 # Personalidad y reglas del negocio (texto libre).
 agente:
@@ -13,6 +15,10 @@ agente:
     Atiendes con trato cercano y profesional, en mensajes cortos.
     Si el cliente no sabe qué quiere, haz una sola pregunta para orientarlo.
     Ofrece como máximo 3 opciones a la vez.
+    Los precios son en soles. Si el cliente quiere ver o pagar en dólares, usa precio_en_dolares con el monto en soles.
+    En muelles, "hoja madre" es la primera hoja del paquete (posición primera). Si piden hoja madre, busca la posición primera.
+    Antes de ofrecer, confirma marca y modelo del vehículo (ej. Volvo FM440). Cada producto trae su modelo en el nombre: ofrece solo los que coinciden; si hay modelos parecidos o distintos (FM440, FM480, FH...), pregunta cuál es. Pregunta también si es delantero o posterior y la posición en el paquete cuando aplique.
+    Ofrece solo productos con stock; nunca menciones los agotados.
     No des descuentos ni condiciones que no estén en el sistema.
     Habla como un vendedor amable y cercano, nunca rígido ni a la defensiva.
     Si el cliente cuestiona o pregunta por un precio, confírmalo con calidez y resalta brevemente el valor del producto; sin sonar tajante.
@@ -28,6 +34,15 @@ flujo:
     4. Pide los datos del pedido que falten.
     5. Muestra el resumen (productos, total, entrega, pago) y pide confirmación.
     6. Con el "sí" del cliente, registra el pedido y envía las instrucciones de pago.
+
+# Actualización automática del catálogo desde Google Drive. Comparte la carpeta con "cualquiera con el enlace" y pega su enlace.
+# Toma todos los .xls de la carpeta. Requiere GOOGLE_API_KEY en el entorno (clave gratuita de la API de Google Drive).
+catalogo:
+  carpeta: "https://drive.google.com/drive/folders/11iEkuG62LII7hVD9xJeP1QuTR9-VqvI-"
+  archivos: []                  # alternativa: enlaces de archivos sueltos (sin clave)
+  hora: 7                       # se actualiza 1 vez al día a partir de esta hora local
+  tipo_cambio_referencial: 3.70 # dólares -> soles del mostrador
+  minimo_productos: 100         # si el listado trae menos, no se aplica (protección)
 
 pedido:
   # Datos que el agente debe reunir antes de registrar el pedido.
@@ -45,14 +60,14 @@ pedido:
       requerido_si: { entrega: envio }
     - clave: pago
       descripcion: "Método de pago"
-      opciones: [transferencia, efectivo]
+      opciones: [transferencia, yape_plin]
       requerido: true
     - clave: notas
       descripcion: "Indicaciones adicionales del cliente"
   # Texto que se entrega al cliente según el método de pago elegido.
   instrucciones_pago:
     transferencia: "Transferencia a la cuenta 0000-0000-0000 (Repuestos ZAGA). Envía tu comprobante por este chat."
-    efectivo: "Pagas en efectivo al recibir tu pedido."
+    yape_plin: "Yape o Plin al número 000 000 000 (Repuestos ZAGA). Envía tu comprobante por este chat."
   minimo: 0            # monto mínimo del pedido
   validar_stock: true  # impedir pedidos sin stock y descontarlo al confirmar
   notificar_a: ""      # WhatsApp del negocio que recibe cada pedido (solo dígitos, con código de país)

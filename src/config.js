@@ -23,6 +23,7 @@ function preparar(texto) {
   }
   c.negocio.moneda ??= '$';
   c.negocio.zona_horaria ??= 'UTC';
+  c.negocio.tipo_cambio_url ??= 'https://api.apis.net.pe/v1/tipo-cambio-sunat';
   try { new Intl.DateTimeFormat('es', { timeZone: c.negocio.zona_horaria }); }
   catch { exigir(false, `zona_horaria desconocida: ${c.negocio.zona_horaria}`); }
   c.modelo = { ...DEF_MODELO, ...c.modelo };
