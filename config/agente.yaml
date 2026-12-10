@@ -7,7 +7,7 @@ negocio:
   # Precios en soles (referencial 3.70). En dólares se usa el tipo de cambio oficial del día de esta URL (JSON con "venta").
   tipo_cambio_url: "https://api.apis.net.pe/v1/tipo-cambio-sunat"
   horario: "Lunes a sábado, 9:00 a 18:00"
-  zona_horaria: "America/Mexico_City"
+  zona_horaria: "America/Lima"
 
 # Personalidad y reglas del negocio (texto libre).
 agente:
