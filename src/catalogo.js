@@ -18,7 +18,7 @@ export function analizar(desc) {
   const m = w.join(' ').match(/(\d)\s*[°º]/);
   const marca = i >= 0 ? MARCAS[lim(w[i])] : '';
   const comp = [marca && `Vehículo: ${marca} ${modelo.slice(0, 3).join(' ')}`.trim(), ub && `Ubicación: ${ub}`,
-    m && `Posición en paquete: ${ORD[m[1]] || m[1]}`].filter(Boolean).join(' | ');
+    m && `Posición en paquete: ${ORD[m[1]] || m[1]}${m[1] === '1' ? ' (hoja madre)' : ''}`].filter(Boolean).join(' | ');
   return { nombre: w.join(' '), parte: i > 0 ? w.slice(0, i).join(' ') : '', comp };
 }
 
