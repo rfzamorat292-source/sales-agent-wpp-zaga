@@ -63,14 +63,14 @@ export async function sincronizar(cfg, env = process.env) {
   if (c?.carpeta) {
     const key = env.GOOGLE_API_KEY; if (!key) throw new Error('Falta GOOGLE_API_KEY en el entorno.');
     const fid = idDrive(c.carpeta); if (!fid) throw new Error('Enlace de carpeta inválido.');
-    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${fid}' in parents and trashed=false`)}&fields=files(id,name,mimeType)&pageSize=100&key=${key}`, { signal: AbortSignal.timeout(30000) });
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(`'${fid}' in parents and trashed=false`)}&fields=files(id,name,mimeType)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${key}`, { signal: AbortSignal.timeout(30000) });
     if (!r.ok) throw new Error(`No pude leer la carpeta de Drive (${r.status}). ¿Está compartida con "cualquiera con el enlace" y la clave es válida?`);
     const files = (await r.json()).files;
     const GS = 'application/vnd.google-apps.spreadsheet';
     urls = files.filter((f) => f.mimeType === GS || /\.xlsx?$/i.test(f.name)).map((f) => f.mimeType === GS
       ? `https://www.googleapis.com/drive/v3/files/${f.id}/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet&key=${key}`
-      : `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${key}`);
-    if (!urls.length) throw new Error(`La carpeta no tiene archivos Excel directos. Veo: ${files.map((f) => f.name).join(', ') || '(vacía)'}`);
+      : `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true&key=${key}`);
+    if (!urls.length) throw new Error(`La carpeta no tiene archivos Excel directos. Veo: ${files.map((f) => `${f.name} [${f.mimeType}]`).join(', ') || '(vacía)'}`);
   } else urls = (c?.archivos || []).map((u) => `https://drive.google.com/uc?export=download&id=${idDrive(u)}`);
   if (!urls.length) throw new Error('No hay archivos .xls en catalogo.carpeta / catalogo.archivos');
   let items = [];
