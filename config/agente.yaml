@@ -60,14 +60,14 @@ pedido:
       requerido_si: { entrega: envio }
     - clave: pago
       descripcion: "Método de pago"
-      opciones: [transferencia, efectivo]
+      opciones: [transferencia, yape_plin]
       requerido: true
     - clave: notas
       descripcion: "Indicaciones adicionales del cliente"
   # Texto que se entrega al cliente según el método de pago elegido.
   instrucciones_pago:
     transferencia: "Transferencia a la cuenta 0000-0000-0000 (Repuestos ZAGA). Envía tu comprobante por este chat."
-    efectivo: "Pagas en efectivo al recibir tu pedido."
+    yape_plin: "Yape o Plin al número 000 000 000 (Repuestos ZAGA). Envía tu comprobante por este chat."
   minimo: 0            # monto mínimo del pedido
   validar_stock: true  # impedir pedidos sin stock y descontarlo al confirmar
   notificar_a: ""      # WhatsApp del negocio que recibe cada pedido (solo dígitos, con código de país)
