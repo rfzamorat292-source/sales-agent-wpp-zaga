@@ -35,7 +35,7 @@ flujo:
 # Actualización automática del catálogo desde Google Drive. Comparte la carpeta con "cualquiera con el enlace" y pega su enlace.
 # Toma todos los .xls de la carpeta. Requiere GOOGLE_API_KEY en el entorno (clave gratuita de la API de Google Drive).
 catalogo:
-  carpeta: ""
+  carpeta: "https://drive.google.com/drive/folders/11iEkuG62LII7hVD9xJeP1QuTR9-VqvI-"
   archivos: []                  # alternativa: enlaces de archivos sueltos (sin clave)
   hora: 7                       # se actualiza 1 vez al día a partir de esta hora local
   tipo_cambio_referencial: 3.70 # dólares -> soles del mostrador
